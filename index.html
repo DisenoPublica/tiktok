@@ -63,8 +63,9 @@ footer.site span{display:block;width:180px;height:8px;background:linear-gradient
 .tt *,.tt *::before,.tt *::after{box-sizing:border-box}
 .tt a{color:inherit}
 .tt-hero{position:relative;padding:56px 56px 40px}
-.tt-mark{position:absolute;right:-60px;top:20px;width:420px;opacity:1;pointer-events:none}
-.tt-mark path{fill:var(--c2)!important}
+.tt-mark{position:absolute;right:28px;top:24px;width:380px;color:var(--c2);pointer-events:none}
+.tt-mark svg{display:block;width:100%;height:auto}
+.tt-kpis.one{grid-template-columns:minmax(0,1fr);max-width:440px}
 .tt-tags{display:flex;gap:8px;flex-wrap:wrap;position:relative}
 .tt-tag{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:6px;color:#000;background:var(--w)}
 .tt-tag.rd{background:var(--rd)} .tt-tag.cy{background:var(--cy)} .tt-tag.ol{background:transparent;color:var(--w);box-shadow:inset 0 0 0 1.5px #3A3A3A}
@@ -152,6 +153,15 @@ const ttUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
 const ttMd = t => ttEsc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_, a, u) => `<a href="${ttEsc(ttUrl(u.replace(/&amp;/g,"&")))}" target="_blank" rel="noopener">${a}</a>`);
 const ttPct = (n, t) => t ? Math.round(100 * n / t) : 0;
 const ttSing = (n, a, b) => n === 1 ? a : b;
+const ttPcts = ns => {
+  const t = ns.reduce((a, b) => a + b, 0);
+  if (!t) return ns.map(() => 0);
+  const raw = ns.map(n => 100 * n / t), fl = raw.map(Math.floor);
+  const falta = 100 - fl.reduce((a, b) => a + b, 0);
+  raw.map((x, i) => [x - fl[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, falta).forEach(([, i]) => fl[i]++);
+  return fl;
+};
+const TT_MARK = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"135.0 135.0 279.0 309.0\" aria-hidden=\"true\"><defs><clipPath id=\"tt-mark-clip\"><rect x=\"135.0\" y=\"135.0\" width=\"279.0\" height=\"309.0\"/></clipPath></defs><path clip-path=\"url(#tt-mark-clip)\" fill=\"currentColor\" d=\"M 323.9 148.1 L 287.7 148.1 L 287.7 347.4 C 287.7 373.5 268.9 390.3 246.0 390.3 C 232.3 390.3 219.7 384.5 211.8 374.4 C 198.7 367.5 189.7 354.1 189.7 336.5 C 189.7 306.3 213.3 290.4 244.8 293.7 L 244.8 253.1 C 193.3 253.2 150.3 294.5 150.3 345.6 C 150.3 372.9 161.0 396.9 178.4 414.1 C 193.7 424.6 212.2 430.6 232.1 430.6 C 278.0 430.6 326.8 396.8 326.8 333.2 L 326.8 229.5 C 331.0 233.7 335.4 237.3 340.0 240.4 C 357.4 252.1 377.2 256.1 398.2 256.1 L 398.2 218.4 C 383.7 215.1 369.3 207.9 357.8 196.0 C 342.7 186.1 330.1 170.5 323.9 148.1 M 1024.3 384.5 C 1022.2 384.9 1020.0 385.1 1017.7 385.1 C 1015.4 385.1 1013.2 384.9 1011.1 384.5 C 994.4 381.7 983.4 367.8 983.4 348.9 C 983.4 330.0 994.4 316.0 1011.1 313.2 C 1013.2 312.8 1015.4 312.6 1017.7 312.6 C 1020.0 312.6 1022.2 312.8 1024.3 313.2 C 1040.9 316.0 1051.9 330.0 1051.9 348.9 C 1051.9 367.8 1040.9 381.7 1024.3 384.5 M 1024.3 269.5 C 1022.1 269.3 1019.9 269.3 1017.7 269.3 C 1015.5 269.3 1013.3 269.3 1011.1 269.5 C 968.6 272.7 937.1 306.2 937.1 348.9 C 937.1 391.6 968.6 425.1 1011.1 428.2 C 1013.3 428.4 1015.5 428.5 1017.7 428.5 C 1019.9 428.5 1022.1 428.4 1024.3 428.2 C 1066.7 425.1 1098.2 391.5 1098.2 348.9 C 1098.2 306.2 1066.7 272.7 1024.3 269.5 M 964.6 222.3 L 807.9 222.3 L 807.9 267.0 L 857.1 267.0 L 857.1 425.2 L 907.7 425.2 L 907.7 267.0 L 947.2 267.0 Z M 1225.0 334.9 L 1270.3 286.4 L 1213.9 286.4 L 1171.2 332.4 L 1171.2 222.3 L 1123.7 222.3 L 1123.7 425.2 L 1171.2 425.2 L 1171.2 387.7 L 1190.0 367.9 L 1218.7 424.9 L 1274.1 424.9 Z M 632.5 219.8 C 617.0 219.8 606.1 230.5 606.1 245.2 C 606.1 259.6 617.0 270.5 632.5 270.5 C 648.0 270.5 658.9 259.6 658.9 245.2 C 658.9 230.5 648.0 219.8 632.5 219.8 M 608.9 425.2 L 656.4 425.2 L 656.4 286.4 L 608.9 286.4 Z M 447.0 267.0 L 496.3 267.0 L 496.3 425.2 L 546.8 425.2 L 546.8 267.0 L 580.0 267.0 L 597.4 222.3 L 447.0 222.3 Z M 829.7 286.4 L 773.4 286.4 L 730.7 332.4 L 730.7 222.3 L 683.2 222.3 L 683.2 425.2 L 730.7 425.2 L 730.7 387.7 L 749.5 367.9 L 778.2 424.9 L 833.5 424.9 L 784.5 334.9 Z M 829.7 286.4 \"/></svg>";
 const TT_MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 function ttRango(l, d){
   const a = new Date(l + "T12:00:00"), b = new Date(d + "T12:00:00");
@@ -163,20 +173,18 @@ function ttReport(w, opts = {}){
   const tot = ps.reduce((s, c) => s + c.total, 0), neg = ps.reduce((s, c) => s + c.neg, 0), pro = ps.reduce((s, c) => s + c.proactivas, 0);
   let h = `<div class="tt">
   <header class="tt-hero">
-    <div class="tt-mark" aria-hidden="true">${TT_NOTE}</div>
-    <div class="tt-tags">${opts.latest ? '<span class="tt-tag rd">Última semana</span>' : ""}<span class="tt-tag cy">${ttEsc(w.rotulo)}</span></div>
-    <h1 class="tt-h1">Informe semanal de conversación</h1>
+    <div class="tt-mark" aria-hidden="true">${TT_MARK}</div>
+    <div class="tt-tags"><span class="tt-tag rd">Informe semanal</span><span class="tt-tag cy">${ttEsc(w.rotulo)}</span></div>
+    <h1 class="tt-h1">TikTok en los medios</h1>
     <p class="tt-sub" role="img" aria-label="Argentina, Chile y Perú">${TT_FLAGS["Argentina"]}${TT_FLAGS["Chile"]}${TT_FLAGS["Perú"]}</p>
     <span class="tt-sep" aria-hidden="true"></span>
-    <div class="tt-kpis">
+    <div class="tt-kpis one">
       <div class="tt-kpi"><b>${tot}</b><span>notas en la semana</span></div>
-      <div class="tt-kpi rd"><b>${ttPct(neg, tot)}%</b><span>de notas negativas</span></div>
-      <div class="tt-kpi"><b>${pro}</b><span>${ttSing(pro, "nota proactiva", "notas proactivas")}</span></div>
     </div>
   </header>
   <div class="tt-body">`;
   ps.forEach(c => {
-    const t = c.total;
+    const t = c.total, pc = ttPcts([c.pos, c.neu, c.neg]);
     h += `<section class="tt-c" id="${TT_ANCHOR[c.pais] || ""}" aria-label="${ttEsc(c.pais)}">
       <div class="tt-c-head"><h2>${TT_FLAGS[c.pais] || ""}${ttEsc(c.pais)}</h2>
         <div class="tt-tags"><span class="tt-tag ol">${t} notas</span>${c.proactivas ? `<span class="tt-tag cy">${c.proactivas} ${ttSing(c.proactivas, "proactiva", "proactivas")}</span>` : ""}</div></div>
@@ -186,11 +194,11 @@ function ttReport(w, opts = {}){
           <div class="tt-box n"><h3><i style="background:var(--rd)"></i>Negativas</h3><p>${ttMd(c.texto_negativo)}</p></div>
         </div>
         <aside class="tt-side" aria-label="Balance de tono de ${ttEsc(c.pais)}">
-          <div class="tt-bar" role="img" aria-label="${c.pos} positivas, ${c.neu} neutras, ${c.neg} negativas"><i style="width:${ttPct(c.pos,t)}%;background:var(--cy)"></i><i style="width:${ttPct(c.neu,t)}%;background:var(--nt)"></i><i style="width:${ttPct(c.neg,t)}%;background:var(--rd)"></i></div>
+          <div class="tt-bar" role="img" aria-label="${c.pos} positivas, ${c.neu} neutras, ${c.neg} negativas"><i style="width:${pc[0]}%;background:var(--cy)"></i><i style="width:${pc[1]}%;background:var(--nt)"></i><i style="width:${pc[2]}%;background:var(--rd)"></i></div>
           <div class="tt-bal">
-            <div class="p"><b>${c.pos}</b><span><em>${ttPct(c.pos,t)}%</em> ${ttSing(c.pos,"positiva","positivas")}</span></div>
-            <div class="u"><b>${c.neu}</b><span><em>${ttPct(c.neu,t)}%</em> ${ttSing(c.neu,"neutra","neutras")}</span></div>
-            <div class="n"><b>${c.neg}</b><span><em>${ttPct(c.neg,t)}%</em> ${ttSing(c.neg,"negativa","negativas")}</span></div>
+            <div class="p"><b>${c.pos}</b><span><em>${pc[0]}%</em> ${ttSing(c.pos,"positiva","positivas")}</span></div>
+            <div class="u"><b>${c.neu}</b><span><em>${pc[1]}%</em> ${ttSing(c.neu,"neutra","neutras")}</span></div>
+            <div class="n"><b>${c.neg}</b><span><em>${pc[2]}%</em> ${ttSing(c.neg,"negativa","negativas")}</span></div>
           </div>
           ${(c.destacadas || []).length ? `<h4>Notas destacadas</h4>` + c.destacadas.map(d => `<a class="tt-card" href="${ttEsc(ttUrl(d.link))}" target="_blank" rel="noopener"><small>${ttEsc(d.medio)}</small><span>${ttEsc(d.titulo)}</span></a>`).join("") : ""}
         </aside>
@@ -299,7 +307,7 @@ function renderArchive(currentLunes){
     const tot = w.paises.reduce((s, c) => s + c.total, 0);
     return `<a class="wk" href="#s-${esc(w.lunes)}" ${w.lunes === currentLunes ? 'aria-current="true"' : ""}>
       <span class="d">${esc(w.rotulo)}</span><div class="n">${tot}<small>notas</small></div>
-      ${w.paises.map(c => `<div class="row"><span>${esc(c.pais)}</span><span class="stack" role="img" aria-label="${esc(c.pais)}: ${c.pos} positivas, ${c.neu} neutras, ${c.neg} negativas"><i style="width:${pct(c.pos,c.total)}%;background:#25F4EE"></i><i style="width:${pct(c.neu,c.total)}%;background:#5E5E5E"></i><i style="width:${pct(c.neg,c.total)}%;background:#FE2C55"></i></span></div>`).join("")}
+      ${w.paises.map(c => `<div class="row"><span>${esc(c.pais)}</span><span class="stack" role="img" aria-label="${esc(c.pais)}: ${c.pos} positivas, ${c.neu} neutras, ${c.neg} negativas">${(p => `<i style="width:${p[0]}%;background:#25F4EE"></i><i style="width:${p[1]}%;background:#5E5E5E"></i><i style="width:${p[2]}%;background:#FE2C55"></i>`)(ttPcts([c.pos, c.neu, c.neg]))}</span></div>`).join("")}
     </a>`;
   }).join("");
 }
